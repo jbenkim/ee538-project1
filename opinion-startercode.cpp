@@ -26,24 +26,68 @@ std::vector<std::vector<int>> edge_list;
 
 void build_adj_matrix()
 {
-    
+    adj.resize(total_nodes);
+    for(int i = 0; i < total_nodes; i++) {
+        adj[i].resize(total_nodes);
+    }
+    for(int i = 0; i < edge_list.size(); i++){
+        int source = edge_list[i][0];
+        int target = edge_list[i][1];
+        adj[source][target] = 1;
+    }
 }
 
 double calculate_fraction_of_ones()
 {
-   
+    int countval = 0;
+    for(int i = 0; i < opinions.size(); i++) {
+        if(opinions[i] == 1) {
+            countval++;
+        }
+    }
+    return (double)countval / total_nodes;
 }
 
 // For a given node, count majority opinion among its neighbours. Tie -> 0.
 int get_majority_friend_opinions(int node)
 {
-
+    int countzeros = 0;
+    int countones = 0;
+    for(int i = 0; i < total_nodes; i++) {
+        if(adj[i][node] == 1) {
+            if(opinions[i] == 0) {
+                countzeros++;
+            }
+            else {
+                countones++;
+            }
+        }
+    }
+    if(countones > countzeros) {
+        return 1;
+    }
+    else {
+        return 0;
+    }
 }
 
 // Calculate new opinions for all voters and return if anyone's opinion changed
 bool update_opinions()
 {
+    vector<int> newopinions;
+    bool changedopinions = false;
 
+    for(int i = 0; i < total_nodes; i++) {
+        newopinions.push_back(get_majority_friend_opinions(i));
+    }
+
+    for(int i = 0; i < total_nodes; i++) {
+        if(newopinions[i] != opinions[i]) {
+            changedopinions = true;
+        }
+    }
+    opinions = newopinions;
+    return changedopinions;
 }
 
 int main() {
@@ -68,7 +112,13 @@ int main() {
          << calculate_fraction_of_ones() << endl;
     
     /// (6)  //////////////////////////////////////////////
-    
+    while(opinions_changed == true && iteration < max_iterations){
+        opinions_changed = update_opinions();
+        iteration++;
+        if(opinions_changed == true) {
+            cout << "Iteration " << iteration << ": fraction of 1's = " << calculate_fraction_of_ones() << endl;
+        }
+    }
 
     ////////////////////////////////////////////////////////
     // Print final result
