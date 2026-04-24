@@ -7,7 +7,8 @@ using namespace std;
 // Function prototype. Defined later.
 void read_opinions(string filename); // reads file into opinions vector and updates total_nodes as needed
 void read_edges(string filename); // reads file into edge_list, defined later
-void build_adj_matrix(); // convert edge_list to adjacency matrix
+//void build_adj_matrix(); // convert edge_list to adjacency matrix
+void new_adj();
 
 int total_nodes = 0; // We keep track of the total number of nodes based on largest node id.
 
@@ -19,21 +20,37 @@ int total_nodes = 0; // We keep track of the total number of nodes based on larg
 std::vector<int> opinions;
 
 // global adjacency matrix initialized later
-std::vector<std::vector<int>> adj;
+//std::vector<std::vector<int>> adj;
 
 // edge list: each row contains {source, target}
-std::vector<std::vector<int>> edge_list;
+std::vector<std::vector<int> > edge_list;
 
-void build_adj_matrix()
-{
-    adj.resize(total_nodes);
-    for(int i = 0; i < total_nodes; i++) {
-        adj[i].resize(total_nodes);
-    }
-    for(int i = 0; i < edge_list.size(); i++){
+std::vector<std::vector<int> > neighbors; //vector of node i's neighbors
+
+// void build_adj_matrix()
+// {
+//     adj.resize(total_nodes);
+//     for(int i = 0; i < total_nodes; i++) {
+//         adj[i].resize(total_nodes);
+//     }
+//     for(int i = 0; i < edge_list.size(); i++){
+//         int source = edge_list[i][0];
+//         int target = edge_list[i][1];
+//         adj[source][target] = 1;
+//     }
+// }
+
+//problem: adj[source][target] = 1; checks every possible friendship
+//^had O(n^2) space/time complexity
+//optimize using an adjacency list so that neighbors of each node is stored (checks freindships)
+//O(n+m) space/time complexity
+
+void new_adj() {
+    neighbors.resize(total_nodes);
+    for (int i = 0; i < edge_list.size(); i++) {
         int source = edge_list[i][0];
         int target = edge_list[i][1];
-        adj[source][target] = 1;
+        neighbors[target].push_back(source);
     }
 }
 
@@ -53,15 +70,15 @@ int get_majority_friend_opinions(int node)
 {
     int countzeros = 0;
     int countones = 0;
-    for(int i = 0; i < total_nodes; i++) {
-        if(adj[i][node] == 1) {
-            if(opinions[i] == 0) {
-                countzeros++;
-            }
-            else {
-                countones++;
-            }
+    for(int i = 0; i < neighbors[node].size(); i++) {
+        int neighbor = neighbors[node][i];
+        if(opinions[neighbor] == 0) {
+            countzeros++;
         }
+        else {
+            countones++;
+        }
+        
     }
     if(countones > countzeros) {
         return 1;
@@ -98,7 +115,9 @@ int main() {
     read_edges("edge_list.txt");
 
     // convert edge list into adjacency matrix once we know total_nodes
-    build_adj_matrix();
+    //build_adj_matrix();
+
+    new_adj();
     
     cout << "Total nodes: " << total_nodes << endl;
     
